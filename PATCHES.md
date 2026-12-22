@@ -33,9 +33,32 @@ None of ours.
 - `asciiverse/record-preview.py`: records the catalog preview, a local game.
 - `.github/workflows/release.yml`: builds all of it on a tag.
 
+## Windows (x64 and ARM64, since v0.16-av.2)
+
+Upstream's own Win32 code (`winconsole.c`, `winkbd.c`, Winsock), last
+built with Visual C++ 6, built again in MSYS2 with clang (UCRT64 for x64,
+CLANGARM64 for ARM64) and linked statically:
+
+- `asciiverse/build-windows.sh`: runs `configure` only for `config.h`,
+  then compiles the client, server and bot from the Makefile's object
+  lists with `WIN32` defined, as the old `.dsp` projects did (the bot
+  needs `sprite.c` there). Every `.exe` imports only Windows' own DLLs.
+- `asciiverse/0verkill-play.c` (`0verkill-play.exe`, what av launches):
+  does what `asciiverse/0verkill-play` does: a server of its own on the
+  first free port from 6666 to 6676, the bots Brain and Clock, then the
+  client; the server and bots are in a job object, so they end with it.
+  With arguments it starts the client with them.
+- `server.c`: the Windows-only forward declaration of `server()` is
+  `static`, like the function (Visual C++ allowed the mismatch, gcc and
+  clang do not).
+- `client.c`: on Windows the settings file (`.0verkill`) goes to
+  `%APPDATA%\0verkill`, not the current folder, which is the install
+  folder av replaces on updates.
+- Small numbers kept in `void *` fields (sprite positions) are cut to 32
+  bits on 64-bit Windows; they all fit in 24 bits, so nothing is lost.
+
 ## Not built
 
-- Windows: the original Win32 port is unmaintained (see upstream's README).
 - The X11 client, the level editor and the AVI tools.
 
 ## Ours

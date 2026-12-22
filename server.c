@@ -117,7 +117,7 @@ extern struct object_list *last_obj;
 
 #include <winsvc.h>
 
-int server(void);
+static int server(void); /* Asciiverse: static, as defined below (gcc refuses the mismatch) */
 
 SERVICE_STATUS			ssStatus;
 SERVICE_STATUS_HANDLE	sshStatusHandle;

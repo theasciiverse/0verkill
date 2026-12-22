@@ -243,6 +243,24 @@ int load_default_cfg(struct config *cfg, char state)
 	return state;
 }
 
+#ifdef WIN32
+#include <direct.h>
+/* Asciiverse: the settings file goes to %APPDATA%\0verkill, not the
+   current folder (the launcher starts the game in its install folder,
+   which av replaces on updates). */
+static void win_cfg_path(char *txt, size_t size)
+{
+	const char *appdata = getenv("APPDATA");
+
+	if (appdata && *appdata) {
+		snprintf(txt, size, "%s\\0verkill", appdata);
+		_mkdir(txt);
+		snprintf(txt, size, "%s\\0verkill\\%s", appdata, CFG_FILE);
+	} else
+		snprintf(txt, size, "./%s", CFG_FILE);
+}
+#endif
+
 int load_cfg(struct config *cfg)
 {
 	FILE *stream;
@@ -253,7 +271,7 @@ int load_cfg(struct config *cfg)
 	snprintf(txt, sizeof(txt), "%s/%s",getenv("HOME"),CFG_FILE);
 	stream=fopen(txt,"r");
 #else
-	snprintf(txt, sizeof(txt), "./%s", CFG_FILE);
+	win_cfg_path(txt, sizeof(txt));
 	fopen_s(&stream, txt, "r");
 #endif
 	if (!stream)
@@ -295,7 +313,7 @@ void save_cfg(struct config *cfg)
 #ifndef WIN32
 	snprintf(txt, sizeof(txt), "%s/%s",getenv("HOME"),CFG_FILE);
 #else
-	snprintf(txt, sizeof(txt), "./%s",CFG_FILE);
+	win_cfg_path(txt, sizeof(txt));
 #endif
 	if (cfg->override) {
 		load_cfg(&dcfg);

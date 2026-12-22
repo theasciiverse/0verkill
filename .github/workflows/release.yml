@@ -10,7 +10,9 @@
 #
 # Tags look like v0.16-av.1: upstream's version, then our packaging release.
 # Linux builds are fully static (Alpine); macOS builds both architectures on
-# one runner. No Windows build yet: the old Win32 code is unmaintained.
+# one runner. Windows x64 and ARM64: upstream's Win32 code built in MSYS2
+# with clang (asciiverse/build-windows.sh), 0verkill-<target>.zip, with
+# 0verkill-play.exe (asciiverse/0verkill-play.c) as what av launches.
 
 name: release
 
@@ -105,8 +107,48 @@ jobs:
           name: ${{ matrix.target }}
           path: dist/*
 
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-pc-windows-gnu, runner: windows-2025, sys: UCRT64, pkg: mingw-w64-ucrt-x86_64 }
+          - { target: aarch64-pc-windows-gnu, runner: windows-11-arm, sys: CLANGARM64, pkg: mingw-w64-clang-aarch64 }
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      # the checkout keeps LF line endings
+      - run: git config --global core.autocrlf false
+        shell: pwsh
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: ${{ matrix.sys }}
+          update: false
+          install: autoconf automake make zip ${{ matrix.pkg }}-clang
+
+      - name: Build
+        run: CC=clang sh asciiverse/build-windows.sh
+
+      - name: Package for av
+        run: |
+          mkdir -p stage dist
+          cp -r 0verkill.exe server.exe bot.exe 0verkill-play.exe data grx doc/COPYING doc/README.html stage/
+          (cd stage && zip -qr "../dist/$ID-${{ matrix.target }}.zip" .)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+
   release:
-    needs: [linux, macos]
+    needs: [linux, macos, windows]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
