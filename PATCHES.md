@@ -59,6 +59,11 @@ CLANGARM64 for ARM64) and linked statically:
 - Small numbers kept in `void *` fields (sprite positions) are cut to 32
   bits on 64-bit Windows; they all fit in 24 bits, so nothing is lost.
 
+- macOS archives in v0.16-av.2 are v0.16-av.1's, carried over unchanged
+  (the macos-carry job): GitHub's Mac runners were oversubscribed, and
+  nothing the Mac build compiles changed (every code change is inside
+  `WIN32`).
+
 ## Not built
 
 - The X11 client, the level editor and the AVI tools.
