@@ -51,6 +51,8 @@ CLANGARM64 for ARM64) and linked statically:
 - `server.c`: the Windows-only forward declaration of `server()` is
   `static`, like the function (Visual C++ allowed the mismatch, gcc and
   clang do not).
+- `cfg.h`: declares `ReportStatusToSCMgr()` (in `server.c`) for the
+  Windows server's `EXIT()`; clang refuses the implicit declaration.
 - `client.c`: on Windows the settings file (`.0verkill`) goes to
   `%APPDATA%\0verkill`, not the current folder, which is the install
   folder av replaces on updates.

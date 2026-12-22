@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 cc="${CC:-cc}"
 autoreconf -fi >/dev/null 2>&1
 ./configure CC="$cc" >/dev/null
-f="-O2 -std=gnu11 -DWIN32 -D_CONSOLE -DNDEBUG -DHAVE_CONFIG_H -w"
+f="-O2 -std=gnu11 -DWIN32 -D_CONSOLE -DNDEBUG -DHAVE_CONFIG_H -w -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types"
 common="data.c hash.c time.c net.c crc32.c md5.c md5hl.c error.c"
 $cc $f -DCLIENT client.c sprite.c blit.c console.c kbd.c help.c $common \
   -static -o 0verkill.exe -lws2_32

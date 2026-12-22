@@ -147,6 +147,9 @@ extern int tri_d;
 	#undef ERROR
 	#ifdef SERVER
 		extern int			consoleApp;
+		/* Asciiverse: declared for EXIT below (in server.c); clang refuses
+		   the implicit declaration */
+		BOOL ReportStatusToSCMgr(DWORD, DWORD, DWORD);
 		#define ERROR(a)	{if (!console_ok) c_shutdown(); if(consoleApp) fputs(a, stderr);}
 		#define EXIT(a)		{if (!consoleApp)ReportStatusToSCMgr(SERVICE_STOPPED, NO_ERROR, 0);exit(a);}
 	#else
