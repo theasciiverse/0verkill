@@ -15,7 +15,14 @@ else
 fi
 cc="cc${CC_ARCH:+ -arch $CC_ARCH}"
 autoreconf -fi >/dev/null 2>&1
-./configure --prefix=/usr --datadir=/usr/share CC="$cc" LDFLAGS="$ldflags" >/dev/null
+# for another architecture than the runner's, configure must not try to
+# run what it compiles
+host=""
+case "${CC_ARCH:-}:$(uname -m)" in
+  arm64:x86_64) host="--host=aarch64-apple-darwin" ;;
+  x86_64:arm64) host="--host=x86_64-apple-darwin" ;;
+esac
+./configure $host --prefix=/usr --datadir=/usr/share CC="$cc" LDFLAGS="$ldflags" >/dev/null
 # the data path is a compiler flag, so stale objects would keep an old one
 make clean >/dev/null 2>&1 || true
 make 0verkill server bot >/dev/null
